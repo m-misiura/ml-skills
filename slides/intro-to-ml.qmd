@@ -93,7 +93,7 @@ Largely targets the ML practitioner that builds, deploys and monitors supervised
 from sklearn.datasets import load_iris
 from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics import accuracy_score
+from sklearn.metrics import accuracy_score, classification_report
 
 # Load the iris dataset
 iris = load_iris()
@@ -118,9 +118,13 @@ y_pred = clf.predict(X_test)
 # Calculate accuracy
 accuracy = accuracy_score(y_test, y_pred)
 print(f"Accuracy: {accuracy * 100:.2f}%")
+
+# Print classification report
+print("Classification Report:")
+print(classification_report(y_test, y_pred))
 ```
 
-## Supervised classification example -- linear regression
+## Supervised classification example -- logistic regression
 
 ```{python}
 #| echo: true
@@ -129,8 +133,8 @@ print(f"Accuracy: {accuracy * 100:.2f}%")
 
 from sklearn.datasets import load_iris
 from sklearn.model_selection import train_test_split
-from sklearn.linear_model import LinearRegression
-from sklearn.metrics import accuracy_score
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, classification_report
 
 # Load the iris dataset
 iris = load_iris()
@@ -140,16 +144,20 @@ y = iris.target
 # Split the dataset into training and testing sets
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
 
-# Train a Linear Regression model
-model = LinearRegression()
+# Train a Logistic Regression model
+model = LogisticRegression(max_iter=200, multi_class='ovr')
 model.fit(X_train, y_train)
 
 # Make predictions on the test set
 y_pred = model.predict(X_test)
 
 # Calculate accuracy
-accuracy = model.score(X_test, y_test)
+accuracy = accuracy_score(y_test, y_pred)
 print(f"Accuracy: {accuracy * 100:.2f}%")
+
+# Print classification report
+print("Classification Report:")
+print(classification_report(y_test, y_pred))
 ```
 
 ## How would I pick a model in this case?

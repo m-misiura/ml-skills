@@ -1,0 +1,163 @@
+---
+title: "Intro to Machine Learning"
+author: "Mac Misiura"
+date: today
+format:
+  revealjs:
+    self-contained: true
+    from: markdown+emoji
+    slide-number: true
+    execute:
+      echo: true
+---
+```{python}
+#| include: false
+#| echo: false
+# Setup code - this will run but not show up in slides
+import subprocess
+import json
+import requests
+from IPython.display import IFrame
+```
+
+## What is machine learning? 
+
+Tom Mitchell's definition:
+
+> "A computer program is said to learn from experience E with respect to some task T and some performance measure P, if its performance on T, as measured by P, improves with experience E."
+
+Here:
+
+- **T** = the task (e.g., classifying emails as spam or not spam)
+- **P** = the performance measure, (perhaps some kind of metric accounting for erroneous prediction)
+- **E** = the experience (i.e. the data used to learn)
+
+## What is deep learning?
+
+Deep learning is constructing networks of parameterized functional modules & training them from examples using gradient-based optimization
+
+## What is GenAI?
+
+Generative Artificial Intelligence (GenAI) refers to the use of models that can generate new data, like text, images, music and audio
+
+Most happen to be deep learning models, but not all deep learning models are generative
+
+## What is a generative model?
+
+__Generative models__
+
+- approximates the joint probability 
+$$p(X, Y) = p(X \mid Y)p(Y) = p(Y \mid X)p(X)$$
+
+- learn the distribution of the data
+- can be used to generate new data
+- examples: Generative Adversarial Networks, Transformers, Naive Bayes
+
+## What is a discriminative model?
+
+__Discriminative models__
+
+- approximates the conditional probability 
+$$p(y \mid X)$$
+
+- learns decision boundary
+- cannot be used to generate new data
+- examples: logistic regression, support vector machines, convolutional neural networks
+
+## Different types of learning
+
+- __supervised learning__: we have input-output pairs (e.g. images and their labels) and we want to learn a mapping from inputs to outputs to predict outputs for new inputs
+- __self-supervised learning__ - we have input data only, but we create labels from the data itself (e.g., predicting the next word in a sentence)
+- __unsupervised learning__ - we have input data only, and we try to find structure in the data (e.g., clustering)
+- __reinforcement learning__ - an agent learns to make decisions by taking actions in an environment to maximize some notion of reward (e.g., training a robot to walk
+
+
+## How does machine learning differ from statistics?
+
+Statistics is often concerned with understanding the relationships between variables, while machine learning is usually focused on making accurate predictions
+
+## ML and TrustyAI
+
+Largely targets the ML practitioner that builds, deploys and monitors supervised ML models (both classification and regression): 
+
+- __regression__: predicting a continuous value (e.g., house prices)
+- __classification__: predicting a discrete label (e.g., spam or not ham)
+
+## Supervised classification example -- random forest
+
+```{python}
+#| echo: true
+#| eval: true
+#| output-location: slide
+
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score
+
+# Load the iris dataset
+iris = load_iris()
+X = iris.data
+y = iris.target
+
+# Split the dataset into training and testing sets
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# Show first 5 samples
+print("First 5 samples:")
+for i in range(5):
+    print(f"Features: {X[i]}, Label: {y[i]}")
+
+# Train a Random Forest Classifier
+clf = RandomForestClassifier(n_estimators=100, random_state=42)
+clf.fit(X_train, y_train)
+
+# Make predictions on the test set
+y_pred = clf.predict(X_test)
+
+# Calculate accuracy
+accuracy = accuracy_score(y_test, y_pred)
+print(f"Accuracy: {accuracy * 100:.2f}%")
+```
+
+## Supervised classification example -- linear regression
+
+```{python}
+#| echo: true
+#| eval: true
+#| output-location: slide
+
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import accuracy_score
+
+# Load the iris dataset
+iris = load_iris()
+X = iris.data
+y = iris.target
+
+# Split the dataset into training and testing sets
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# Train a Linear Regression model
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+# Make predictions on the test set
+y_pred = model.predict(X_test)
+
+# Calculate accuracy
+accuracy = model.score(X_test, y_test)
+print(f"Accuracy: {accuracy * 100:.2f}%")
+```
+
+## How would I pick a model in this case?
+
+Evaluating a few models and seeing which one works best on a validation set is a common approach ("automl")
+
+I argue that understanding the data and picking a model that fits the data characteristics is often better than blindly trying many models
+
+For example, if my binary classification data are unbalanced, I might want to pick a model that can handle that (e.g. XGBoost or BalancedRandomForestClassifier)
+
+

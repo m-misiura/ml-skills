@@ -64,7 +64,7 @@ $$p(y \mid X)$$
 - cannot be used to generate new data
 - examples: logistic regression, support vector machines, convolutional neural networks
 
-## Different types of learning
+## Different types of learning {.smaller}
 
 - __supervised learning__: we have input-output pairs (e.g. images and their labels) and we want to learn a mapping from inputs to outputs to predict outputs for new inputs
 - __self-supervised learning__ - we have input data only, but we create labels from the data itself (e.g., predicting the next word in a sentence)
@@ -159,6 +159,144 @@ print(f"Accuracy: {accuracy * 100:.2f}%")
 print("Classification Report:")
 print(classification_report(y_test, y_pred))
 ```
+
+# Binary Logistic Regression (2 Classes)
+
+## Linear Combination {.smaller}
+
+First, we compute a linear combination of the input features:
+
+$$z = w_0 + w_1x_1 + w_2x_2 + \cdots + w_nx_n = w_0 + \sum_{i=1}^{n} w_ix_i$$
+
+In vector notation:
+
+$$z = \mathbf{w}^T \mathbf{x} + b$$
+
+where:
+
+- $\mathbf{w}$ = weight vector (coefficients)
+- $\mathbf{x}$ = feature vector
+- $b$ (or $w_0$) = bias/intercept term
+
+## Sigmoid Function
+
+The sigmoid function maps any real number to the range [0, 1]:
+
+$$\sigma(z) = \frac{1}{1 + e^{-z}}$$
+
+## Probability Prediction
+
+The probability that the sample belongs to class 1:
+
+$$P(y=1|\mathbf{x}) = \sigma(\mathbf{w}^T \mathbf{x} + b) = \frac{1}{1 + e^{-(\mathbf{w}^T \mathbf{x} + b)}}$$
+
+The probability for class 0:
+
+$$P(y=0|\mathbf{x}) = 1 - P(y=1|\mathbf{x})$$
+
+## Binary Cross-Entropy Loss {.smaller}
+
+For a single sample:
+
+$$L(y, \tilde{y}) = -\left[y \log(\tilde{y}) + (1-y) \log(1-\tilde{y})\right]$$
+
+For the entire dataset with $m$ samples:
+
+$$J(\mathbf{w}, b) = -\frac{1}{m} \sum_{i=1}^{m} \left[y^{(i)} \log(\tilde{y}^{(i)}) + (1-y^{(i)}) \log(1-\tilde{y}^{(i)})\right]$$
+
+where:
+
+- $y^{(i)} \in \{0, 1\}$ = true label for sample $i$
+- $\tilde{y}^{(i)} = \sigma(\mathbf{w}^T \mathbf{x}^{(i)} + b) = P(y=1|\mathbf{x}^{(i)})$ = predicted probability for sample $i$
+
+## Decision Rule
+
+$$\hat{y} = \begin{cases} 1 & \text{if } P(y=1|\mathbf{x}) \geq 0.5 \\ 0 & \text{otherwise} \end{cases}$$
+
+
+# Multinomial Logistic Regression (K Classes)
+
+## Linear Combination for Each Class
+
+For $K$ classes, we compute $K$ separate linear combinations:
+
+$$z_k = \mathbf{w}_k^T \mathbf{x} + b_k, \quad k = 1, 2, \ldots, K$$
+
+Where each class $k$ has its own weight vector $\mathbf{w}_k$ and bias term $b_k$.
+
+## Softmax Function
+
+The softmax function converts the $K$ scores into probabilities that sum to 1:
+
+$$P(y=k|\mathbf{x}) = \frac{e^{z_k}}{\sum_{j=1}^{K} e^{z_j}}$$
+
+This can also be written as:
+
+$$P(y=k|\mathbf{x}) = \frac{e^{\mathbf{w}_k^T \mathbf{x} + b_k}}{\sum_{j=1}^{K} e^{\mathbf{w}_j^T \mathbf{x} + b_j}}$$
+
+## Properties of Softmax
+
+The softmax probabilities satisfy:
+
+$$\sum_{k=1}^{K} P(y=k|\mathbf{x}) = 1$$
+
+$$0 \leq P(y=k|\mathbf{x}) \leq 1, \quad \forall k$$
+
+## Categorical Cross-Entropy Loss
+
+For a single sample with one-hot encoded true label $\mathbf{y} = [y_1, y_2, \ldots, y_K]$:
+
+$$L(\mathbf{y}, \tilde{\mathbf{y}}) = -\sum_{k=1}^{K} y_k \log(\tilde{y}_k)$$
+
+Where $y_k = 1$ if the true class is $k$, and $y_k = 0$ otherwise.
+
+For the entire dataset with $m$ samples:
+
+$$J(\mathbf{W}) = -\frac{1}{m} \sum_{i=1}^{m} \sum_{k=1}^{K} y_{ik} \log(\tilde{y}_{ik})$$
+
+Where:
+- $\mathbf{W}$ represents all weight matrices $\{\mathbf{w}_1, \mathbf{w}_2, \ldots, \mathbf{w}_K\}$
+- $y_{ik}$ = 1 if sample $i$ belongs to class $k$, 0 otherwise
+- $\tilde{y}_{ik} = P(y=k|\mathbf{x}_i)$ = predicted probability
+
+## Decision Rule
+
+$$\hat{y} = \underset{k}{\text{argmax}} \, P(y=k|\mathbf{x})$$
+
+Choose the class with the highest predicted probability.
+
+
+## Example: 3-Class Problem (Iris Dataset) {.smaller}
+
+Given a sample $\mathbf{x} = [x_1, x_2, x_3, x_4]$ (4 features), we compute:
+
+$$z_1 = w_{11}x_1 + w_{12}x_2 + w_{13}x_3 + w_{14}x_4 + b_1$$
+
+$$z_2 = w_{21}x_1 + w_{22}x_2 + w_{23}x_3 + w_{24}x_4 + b_2$$
+
+$$z_3 = w_{31}x_1 + w_{32}x_2 + w_{33}x_3 + w_{34}x_4 + b_3$$
+
+Then apply softmax:
+
+$$P(y=\text{setosa}|\mathbf{x}) = \frac{e^{z_1}}{e^{z_1} + e^{z_2} + e^{z_3}}$$
+
+$$P(y=\text{versicolor}|\mathbf{x}) = \frac{e^{z_2}}{e^{z_1} + e^{z_2} + e^{z_3}}$$
+
+$$P(y=\text{virginica}|\mathbf{x}) = \frac{e^{z_3}}{e^{z_1} + e^{z_2} + e^{z_3}}$$
+
+## Gradient Descent Update Rule {.smaller}
+
+To minimize the loss, we use gradient descent:
+
+$$\mathbf{w}_k \leftarrow \mathbf{w}_k - \alpha \frac{\partial J}{\partial \mathbf{w}_k}$$
+
+Where $\alpha$ is the learning rate.
+
+For multinomial logistic regression, the gradient is:
+
+$$\frac{\partial J}{\partial \mathbf{w}_k} = \frac{1}{m} \sum_{i=1}^{m} (\hat{y}_{ik} - y_{ik}) \mathbf{x}_i$$
+
+This shows that the update is proportional to the prediction error $(\hat{y}_{ik} - y_{ik})$.
 
 ## How would I pick a model in this case?
 
